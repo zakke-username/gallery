@@ -1,4 +1,4 @@
-import { mediaData } from "./mediaData.js";
+import { mediaData } from "./data.js";
 
 const media = document.getElementById("media-container");
 const descriptions = document.getElementById("descriptions");
