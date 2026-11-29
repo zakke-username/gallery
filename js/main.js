@@ -1,53 +1,51 @@
 import { mediaData } from "./data.js";
 
-const media = document.getElementById("media-container");
+const mediaWrapper = document.getElementById("media-wrapper");
 const descriptions = document.getElementById("descriptions");
 const thumbnails = document.getElementById("thumbnails");
 
-function createMediaElement(itemData, index) {
-  let element;
+function createmediaElement(itemData, index) {
+  let m;
   if (itemData.type === "image") {
-    element = document.createElement("img");
-    element.src = `assets/images/${itemData.file}`;
-    element.alt = itemData.alt ?? "";
+    m = document.createElement("img");
+    m.src = `assets/images/${itemData.file}`;
+    m.alt = itemData.alt ?? "";
   } else if (itemData.type === "video") {
-    element = document.createElement("video");
-    element.src = `assets/videos/${itemData.file}`;
-    element.muted = true;
-    element.loop = true;
-    element.playsInline = true;
-    element.preload = "metadata";
+    m = document.createElement("video");
+    m.src = `assets/videos/${itemData.file}`;
+    m.muted = true;
+    m.loop = true;
+    m.playsInline = true;
+    m.preload = "metadata";
   } else {
     throw new Error(`Unknown media type: ${itemData.type}`);
   }
-  element.classList.add("media");
-  element.dataset.index = index;
-  return element;
+  m.classList.add("media");
+  m.dataset.index = index;
+  return m;
 }
 
-function createDescriptionCard(itemData, index) {
-  const element = document.createElement("div");
-  element.id = `item-${index}`;
-  element.classList.add("description");
-  element.dataset.index = index;
-
+function createDescriptionElement(itemData, index) {
+  const d = document.createElement("div");
+  d.id = `item-${index}`;
+  d.classList.add("description");
+  d.dataset.index = index;
   if (itemData.title) {
-    const titleElement = document.createElement("h3");
-    titleElement.innerText = itemData.title;
-    element.appendChild(titleElement);
+    const title = document.createElement("h3");
+    title.innerText = itemData.title;
+    d.appendChild(title);
   }
   if (itemData.description) {
-    const textElement = document.createElement("p");
-    textElement.innerText = itemData.description;
-    element.appendChild(textElement);
+    const text = document.createElement("p");
+    text.innerText = itemData.description;
+    d.appendChild(text);
   }
-  return element;
+  return d;
 }
 
 function createThumbnail(itemData, index) {
   const link = document.createElement("a");
   link.href = `#item-${index}`;
-
   const image = document.createElement("img");
   if (itemData.type === "video") {
     image.src = `assets/thumbnails/${itemData.thumbnail}`;
@@ -56,7 +54,6 @@ function createThumbnail(itemData, index) {
   }
   image.classList.add("thumbnail");
   link.appendChild(image);
-
   return link;
 }
 
@@ -76,8 +73,7 @@ function displayMedia(index) {
     const isVisible = element.dataset.index === index;
     const wasVisible = element.classList.contains("visible");
     element.classList.toggle("visible", isVisible);
-
-    // Restart and autoplay/pause videos
+    // Autoplay videos
     if (element.tagName === "VIDEO") {
       if (isVisible) {
         if (!wasVisible) element.currentTime = 0;
@@ -91,10 +87,9 @@ function displayMedia(index) {
 
 function setupZoomToggle() {
   const zoomButton = document.getElementById("zoom-toggle");
-  const mediaContainer = document.getElementById("media-container");
   zoomButton.addEventListener("click", () => {
-    const isZoomed = mediaContainer.classList.toggle("zoomed");
-    zoomButton.textContent = isZoomed ? "🔍−" : "🔍+";
+    const isZoomed = mediaWrapper.classList.toggle("zoomed");
+    zoomButton.textContent = isZoomed ? "🔎-" : "🔎+";
   });
 }
 
@@ -107,11 +102,10 @@ function setupThemeToggle() {
 }
 
 mediaData.forEach((itemData, index) => {
-  media.appendChild(createMediaElement(itemData, index));
-  descriptions.appendChild(createDescriptionCard(itemData, index));
+  mediaWrapper.appendChild(createmediaElement(itemData, index));
+  descriptions.appendChild(createDescriptionElement(itemData, index));
   thumbnails.appendChild(createThumbnail(itemData, index));
 });
-
 observeDescriptions();
 setupThemeToggle();
 setupZoomToggle();
